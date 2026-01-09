@@ -1,0 +1,76 @@
+#%RAML 1.0
+title: members1st-technical-exercise-danielv
+version: v1
+mediaType: application/json
+
+types:
+  Transaction:
+    type: object
+
+
+/transactions/{transactionId}:
+  description: Retrieve a single transaction by ID
+  uriParameters:
+    transactionId:
+      type: string
+      description: Unique transaction identifier
+  get:
+    responses:
+      200:
+        body:
+          application/json:
+            type: Transaction
+/accounts/{accountNumber}/transactions:
+  description: Retrieve all transactions for a specific account
+  uriParameters:
+    accountNumber:
+      type: string
+      description: Account number associated with transactions
+  get:
+    responses:
+      200:
+        body:
+          application/json:
+            type: Transaction[]
+/transactions/dateRange:
+  get:
+    description: Retrieves a list of transactions filtered by a date range.
+    queryParameters:
+      dateField:
+        description: The date field name for the transaction search range.
+        type: string
+        required: true
+        example: "ActivityDate"
+      startDate:
+        description: The start date for the transaction search range (YYYY-MM-DD).
+        type: date-only
+        required: true
+        example: 2024-01-01
+      endDate:
+        description: The end date for the transaction search range (YYYY-MM-DD).
+        type: date-only
+        required: true
+        example: 2024-01-31
+    responses:
+      200:
+        body:
+          application/json:
+            type: array
+            items: Transaction[]
+
+/transactions/search:
+  get:
+    description: Retrieve a list of transactions with searchable properties
+    queryParameters:
+      filterKey:
+        type: string
+        required: true
+      filterValue:
+        type: string
+        required: true
+    responses:
+      200:
+        body:
+          application/json:
+            type: array
+            items: Transaction[]

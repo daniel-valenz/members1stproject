@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <http:listener-config name="members1st-technical-exercise-danielv-httpListenerConfig">
+        <http:listener-connection host="0.0.0.0" port="8081" />
+    </http:listener-config>
+    <apikit:config name="members1st-technical-exercise-danielv-config" api="members1st-technical-exercise-danielv.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <flow name="members1st-technical-exercise-danielv-main">
+        <http:listener config-ref="members1st-technical-exercise-danielv-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="members1st-technical-exercise-danielv-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:BAD_REQUEST">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Bad request"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">400</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Method not allowed"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">405</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not acceptable"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">406</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Unsupported media type"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">415</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+            <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Not Implemented"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">501</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="members1st-technical-exercise-danielv-console">
+        <http:listener config-ref="members1st-technical-exercise-danielv-httpListenerConfig" path="/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="members1st-technical-exercise-danielv-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="get:\accounts\(accountNumber)\transactions:members1st-technical-exercise-danielv-config">
+        <ee:transform doc:name="vars accountNumber">
+            <ee:variables>
+                <ee:set-variable variableName="accountNumber">attributes.uriParams.'accountNumber'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <logger level="INFO" doc:name="Logger accountNumber" doc:id="adf47032-5cdf-467c-9f39-b531044dbb25" message="#[vars.accountNumber]" />
+		<logger level="INFO" message="get:\accounts\(accountNumber)\transactions:members1st-technical-exercise-danielv-config" />
+		<http:request doc:name="Request" doc:id="eeb21ce0-df74-4697-93a9-3cc2cd965f60" config-ref="HTTP_Request_config" path="/account-transactions-sapi/dv/v1/api/transactions/retrieve" />
+		<ee:transform doc:name="payload" doc:id="bb1e0265-080c-4ac9-81ad-a633e4965808" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload filter ($.AccountNumber == vars.accountNumber)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger Payload" doc:id="f09bad8c-1d27-4fe3-8521-cafc02e19f95" message="#[payload]" />
+    </flow>
+    <flow name="get:\transactions\search:members1st-technical-exercise-danielv-config">
+        <ee:transform doc:name="vars search" doc:id="461b827d-9f9e-4969-a9c8-69e5676ea0bc">
+			<ee:variables>
+				<ee:set-variable variableName="search" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	filterKey: attributes.queryParams.filterKey,
+	filterValue: attributes.queryParams.filterValue
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger search" doc:id="8f563e03-1f7a-4d45-8ba0-66091e2c2a71" message="#[vars.search]" />
+		<logger level="INFO" message="get:\transactions\search:members1st-technical-exercise-danielv-config" />
+		<http:request doc:name="Request" doc:id="03996d56-7442-471a-afe7-779e9522f148" config-ref="HTTP_Request_config" path="/account-transactions-sapi/dv/v1/api/transactions/retrieve" />
+		<ee:transform doc:name="Payload" doc:id="aa92c33c-8da4-45e2-a84c-a471c6ec5dac" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload filter (item) -> item[vars.search.filterKey] == vars.search.filterValue]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger Payload" doc:id="c6fb59c4-fef0-4030-b50b-c8b72b1dc650" message="#[payload]" />
+    </flow>
+    <flow name="get:\transactions\dateRange:members1st-technical-exercise-danielv-config">
+        <ee:transform doc:name="vars dateRangeFields" doc:id="528bf14d-a154-4d50-b3cd-4273d348ec63">
+			<ee:variables>
+				<ee:set-variable variableName="dateRangeFields" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	dateField: attributes.queryParams.'dateField',
+	startDate: attributes.queryParams.'startDate',
+	endDate: attributes.queryParams.'endDate',
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger dateRangeFields" doc:id="e9943fbf-a17e-4245-8ad6-0dc3630b42a7" message="#[vars.dateRangeFields]" />
+		<logger level="INFO" message="get:\transactions\dateRange:members1st-technical-exercise-danielv-config" />
+		<http:request doc:name="Request" doc:id="b772be7e-5c2b-40c4-a602-cb72afa1d148" config-ref="HTTP_Request_config" path="/account-transactions-sapi/dv/v1/api/transactions/retrieve" />
+		<ee:transform doc:name="Payload" doc:id="679811e5-2a2a-48e0-a5cf-c1e11d089f90">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+payload filter ((item) -> 
+    item[vars.dateRangeFields.dateField] as LocalDateTime as Date {format: "yyyy-MM-dd"} >= vars.dateRangeFields.startDate as Date {format: "yyyy-MM-dd"} and
+    item[vars.dateRangeFields.dateField] as LocalDateTime as Date {format: "yyyy-MM-dd"} <= vars.dateRangeFields.endDate as Date {format: "yyyy-MM-dd"}
+)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger Payload" doc:id="035e590f-d682-4b61-86b4-8219313bc029" message="#[payload]" />
+    </flow>
+    <flow name="get:\transactions\(transactionId):members1st-technical-exercise-danielv-config">
+        <ee:transform doc:name="vars transactionId">
+            <ee:variables>
+                <ee:set-variable variableName="transactionId">attributes.uriParams.'transactionId'</ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <logger level="INFO" doc:name="Logger transactionId" doc:id="ca82a220-8f03-4903-91e5-f55a8eaa5fbe" message="#[vars.transactionId]" />
+		<logger level="INFO" message="get:\transactions\(transactionId):members1st-technical-exercise-danielv-config" />
+		<http:request doc:name="Request" doc:id="ed6a9076-b669-49a7-af13-75b964a6697b" config-ref="HTTP_Request_config" path="/account-transactions-sapi/dv/v1/api/transactions/retrieve"/>
+		<ee:transform doc:name="Payload" doc:id="c8e872ab-ea41-4234-96d6-ff0baafe52b6" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload filter ($.Id == vars.transactionId)]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger Payload" doc:id="a82e415d-b5bf-49d7-8b23-753588f57b7e" message="#[payload]" />
+    </flow>
+</mule>
